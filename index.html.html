@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HKB Services - Complaint & Technician App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --warning: #eab308;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg,#eff6ff 0%, #f9fafb 40%);
+  }
+  header.app-header {
+    padding: 16px 18px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    background: radial-gradient(circle at 20% 20%,#60a5fa,#1d4ed8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #eff6ff;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .brand-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .user-chip {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(37,99,235,0.07);
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .user-chip span.role {
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    text-transform: uppercase;
+    background: rgba(15,23,42,0.07);
+  }
+  .btn-ghost {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .btn-ghost:hover { color:#111827; }
+
+  main {
+    padding: 4px 14px 16px;
+    flex: 1;
+  }
+
+  /* Login / role select */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 18px 16px;
+    box-shadow: 0 16px 30px rgba(15,23,42,0.10);
+    margin-top: 18px;
+  }
+  .title-lg {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .pill-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .pill {
+    flex: 1;
+    border-radius: 999px;
+    padding: 10px 10px;
+    border: 1px solid #e5e7eb;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    background: #f9fafb;
+  }
+  .pill.active {
+    background: #1d4ed8;
+    color: #eff6ff;
+    border-color: #1d4ed8;
+    box-shadow: 0 6px 16px rgba(37,99,235,0.35);
+  }
+  .tag-mini {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    background: rgba(15,23,42,0.07);
+  }
+  .field {
+    margin-top: 10px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    font-size: 13px;
+    padding: 9px 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid #e5e7eb;
+    outline: none;
+    background: #f9fafb;
+  }
+  .field textarea {
+    min-height: 70px;
+    resize: vertical;
+  }
+  .field small {
+    display:block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .btn-primary {
+    margin-top: 12px;
+    width: 100%;
+    border-radius: 999px;
+    padding: 10px 14px;
+    border:none;
+    background: linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#eff6ff;
+    font-weight:600;
+    font-size: 14px;
+    cursor:pointer;
+    box-shadow:0 10px 20px rgba(37,99,235,0.40);
+  }
+  .btn-primary:active { transform: translateY(1px); box-shadow:0 4px 10px rgba(37,99,235,0.30); }
+  .error-msg {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  /* Bottom nav for dashboards */
+  .bottom-nav {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(248,250,252,0.92);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-around;
+    padding: 6px 8px 8px;
+    gap: 8px;
+  }
+  .nav-btn {
+    flex: 1;
+    border-radius: 999px;
+    padding: 8px 6px;
+    border: none;
+    background: transparent;
+    font-size: 11px;
+    color: var(--muted);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    cursor:pointer;
+  }
+  .nav-btn span.icon {
+    font-size: 16px;
+  }
+  .nav-btn.active {
+    background: #1d4ed8;
+    color:#eff6ff;
+    box-shadow:0 8px 18px rgba(37,99,235,0.35);
+  }
+
+  /* Card list */
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 8px 2px;
+    color:#111827;
+  }
+  .card-list {
+    margin-top: 4px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding-bottom: 70px;
+  }
+  .item-card {
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 10px 12px;
+    box-shadow: 0 10px 20px rgba(15,23,42,0.08);
+  }
+  .item-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom: 4px;
+  }
+  .item-title {
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .badge {
+    border-radius:999px;
+    padding:2px 8px;
+    font-size:10px;
+    font-weight:600;
+  }
+  .badge.status-new { background:#eff6ff; color:#1d4ed8; }
+  .badge.status-assigned { background:#ecfdf3; color:#15803d; }
+  .badge.status-accepted { background:#fef9c3; color:#854d0e; }
+  .badge.status-progress { background:#fef3c7; color:#92400e; }
+  .badge.status-completed { background:#e0f2fe; color:#0369a1; }
+  .badge.status-rejected { background:#fee2e2; color:#b91c1c; }
+
+  .item-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .item-meta {
+    display:flex;
+    justify-content:space-between;
+    font-size:11px;
+    color:var(--muted);
+    flex-wrap:wrap;
+    gap:4px;
+  }
+  .chips-row {
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px;
+    margin-top:4px;
+  }
+  .chip {
+    font-size: 10px;
+    padding:2px 6px;
+    border-radius:999px;
+    background:#f3f4f6;
+  }
+
+  .btn-row {
+    display:flex;
+    gap:6px;
+    margin-top:8px;
+    flex-wrap: wrap;
+  }
+  .btn-sm {
+    flex:1;
+    border-radius:999px;
+    padding:6px 8px;
+    border:none;
+    font-size:11px;
+    cursor:pointer;
+  }
+  .btn-outline {
+    background:transparent;
+    border:1px solid #e5e7eb;
+    color:#111827;
+  }
+  .btn-outline.danger { border-color:#fecaca; color:#b91c1c; }
+  .btn-outline.success { border-color:#bbf7d0; color:#166534; }
+
+  .hidden { display:none; }
+
+  .complaint-img {
+    width: 100%;
+    border-radius: 10px;
+    margin-top: 6px;
+  }
+
+  .service-checkboxes {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 12px;
+    font-size:13px;
+  }
+  .service-checkboxes label {
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+
+  @media (min-width: 600px) {
+    .app-shell { margin-top: 10px; margin-bottom: 10px; border-radius: 24px; overflow:hidden; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">H</div>
+      <div class="brand-text">
+        <div class="brand-title">HKB Services</div>
+        <div class="brand-sub">Electrical • Plumbing • AC • CCTV</div>
+      </div>
+    </div>
+    <div id="userInfo" class="user-chip hidden">
+      <span id="userNameLabel">User</span>
+      <span id="userRoleLabel" class="role">ADMIN</span>
+      <button class="btn-ghost" onclick="handleLogout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ROLE SELECTION + LOGIN + SIGNUP -->
+    <section id="authSection">
+      <div class="card" id="roleCard">
+        <div class="title-lg">Welcome 👋</div>
+        <div class="subtitle">Choose how you want to login into HKB Services app.</div>
+
+        <div class="pill-row">
+          <div class="pill active" data-role="admin" onclick="selectRole('admin')">
+            <span>Admin</span>
+            <span class="tag-mini">Full control</span>
+          </div>
+        </div>
+        <div class="pill-row">
+          <div class="pill" data-role="technician" onclick="selectRole('technician')">
+            <span>Technician</span>
+            <span class="tag-mini">Jobs & updates</span>
+          </div>
+          <div class="pill" data-role="customer" onclick="selectRole('customer')">
+            <span>Customer</span>
+            <span class="tag-mini">Track complaints</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="loginCard">
+        <div class="title-lg" id="loginTitle">Admin Login</div>
+        <div class="subtitle" id="loginSubtitle">
+          Use admin credentials. Default: <b>admin / 1234</b>
+        </div>
+
+        <div class="field">
+          <label id="userLabel">Username</label>
+          <input type="text" id="loginUser" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPass">
+        </div>
+        <button class="btn-primary" onclick="attemptLogin()">Login</button>
+        <div id="loginError" class="error-msg"></div>
+
+        <!-- Customer sign-up button (only for customer role) -->
+        <button id="signupBtn" class="btn-primary hidden" style="background:#10b981;margin-top:10px;"
+          onclick="openSignup()">Create Customer Account</button>
+      </div>
+
+      <!-- CUSTOMER SIGN-UP CARD -->
+      <div class="card hidden" id="signupCard">
+        <div class="title-lg">Customer Sign-Up</div>
+        <div class="subtitle">Create your HKB Services account.</div>
+
+        <div class="field">
+          <label>Full Name</label>
+          <input id="sName">
+        </div>
+
+        <div class="field">
+          <label>Mobile Number (username)</label>
+          <input id="sMobile">
+        </div>
+
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="sPass">
+        </div>
+
+        <button class="btn-primary" onclick="signupCustomer()">Create Account</button>
+        <div id="signupMsg" class="error-msg"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN APP -->
+    <section id="adminSection" class="hidden">
+      <div id="adminHome" class="admin-screen">
+        <div class="card" style="margin-top:10px;">
+          <div class="title-lg" style="font-size:15px;margin-bottom:8px;">Filters</div>
+          <div class="field" style="margin-top:4px;">
+            <label>Status</label>
+            <select id="filterStatus" onchange="setAdminFilter()">
+              <option value="">All</option>
+              <option>New</option>
+              <option>Assigned</option>
+              <option>Accepted</option>
+              <option>In Progress</option>
+              <option>Completed</option>
+              <option>Rejected</option>
+            </select>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label>Priority</label>
+            <select id="filterPriority" onchange="setAdminFilter()">
+              <option value="">All</option>
+              <option>Normal</option>
+              <option>High</option>
+              <option>Emergency</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title">All complaints</div>
+        <div id="adminComplaints" class="card-list"></div>
+      </div>
+
+      <div id="adminUsers" class="admin-screen hidden">
+        <div class="card">
+          <div class="title-lg">Add user</div>
+          <div class="subtitle">Create technician or customer login.</div>
+          <div class="field">
+            <label>Role</label>
+            <select id="newUserRole">
+              <option value="technician">Technician</option>
+              <option value="customer">Customer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Username (login ID)</label>
+            <input id="newUserUsername" placeholder="e.g. tech1 or customer mobile">
+            <small>Customer username can be mobile number.</small>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input id="newUserPassword" placeholder="set simple password">
+          </div>
+          <div class="field">
+            <label>Display Name</label>
+            <input id="newUserName" placeholder="Full name">
+          </div>
+          <div class="field">
+            <label>Mobile (optional)</label>
+            <input id="newUserMobile">
+          </div>
+          <button class="btn-primary" onclick="createUser()">Create user</button>
+          <div id="userCreateMsg" class="error-msg" style="color:var(--success);"></div>
+        </div>
+
+        <div class="section-title">Technicians</div>
+        <div id="techUserList" class="card-list"></div>
+        <div class="section-title">Customers</div>
+        <div id="custUserList" class="card-list"></div>
+      </div>
+    </section>
+
+    <!-- TECHNICIAN APP -->
+    <section id="techSection" class="hidden">
+      <div id="techJobs">
+        <div class="section-title">Your jobs</div>
+        <div id="techJobsList" class="card-list"></div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER APP -->
+    <section id="customerSection" class="hidden">
+      <div id="custNew">
+        <div class="card">
+          <div class="title-lg">New complaint</div>
+          <div class="subtitle">Tell us what problem you’re facing.</div>
+
+          <div class="field">
+            <label>Service type (multiple)</label>
+            <div class="service-checkboxes">
+              <label><input type="checkbox" class="cServiceChk" value="Electrical"> Electrical</label>
+              <label><input type="checkbox" class="cServiceChk" value="Plumbing"> Plumbing</label>
+              <label><input type="checkbox" class="cServiceChk" value="AC"> AC</label>
+              <label><input type="checkbox" class="cServiceChk" value="CCTV"> CCTV</label>
+              <label><input type="checkbox" class="cServiceChk" value="Others"> Others</label>
+            </div>
+            <small>Select one or more.</small>
+          </div>
+
+          <div class="field">
+            <label>Priority</label>
+            <select id="cPriority">
+              <option>Normal</option>
+              <option>High</option>
+              <option>Emergency</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Address</label>
+            <textarea id="cAddress" placeholder="Flat / Street / Landmark"></textarea>
+          </div>
+          <div class="field">
+            <label>Problem details</label>
+            <textarea id="cDetails" placeholder="Describe the issue"></textarea>
+          </div>
+          <div class="field">
+            <label>Upload photo</label>
+            <input type="file" id="cPhoto" accept="image/*">
+            <small>Optional: photo of problem.</small>
+          </div>
+          <button class="btn-primary" onclick="customerSubmitComplaint()">Submit complaint</button>
+          <div id="custNewMsg" class="error-msg" style="color:var(--success);"></div>
+        </div>
+      </div>
+
+      <div id="custMyComplaints">
+        <div class="section-title">My complaints</div>
+        <div id="custComplaintsList" class="card-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom navigation (dynamic per role) -->
+  <nav id="adminNav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-admin-tab="adminHome" onclick="switchAdminTab('adminHome', this)">
+      <span class="icon">📋</span>
+      <span>Complaints</span>
+    </button>
+    <button class="nav-btn" data-admin-tab="adminUsers" onclick="switchAdminTab('adminUsers', this)">
+      <span class="icon">👥</span>
+      <span>Users</span>
+    </button>
+  </nav>
+
+  <nav id="techNav" class="bottom-nav hidden">
+    <button class="nav-btn active">
+      <span class="icon">🛠️</span>
+      <span>Jobs</span>
+    </button>
+  </nav>
+
+  <nav id="custNav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-cust-tab="custNew" onclick="switchCustTab('custNew', this)">
+      <span class="icon">➕</span>
+      <span>New</span>
+    </button>
+    <button class="nav-btn" data-cust-tab="custMyComplaints" onclick="switchCustTab('custMyComplaints', this)">
+      <span class="icon">📜</span>
+      <span>My complaints</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+/* ========= DATA MODELS IN LOCALSTORAGE ========= */
+
+const LS_USERS = "hkb_users_v1";
+const LS_COMPLAINTS = "hkb_complaints_v1";
+
+let users = [];
+let complaints = [];
+let currentUser = null;
+let currentRole = "admin";
+
+let adminStatusFilter = "";
+let adminPriorityFilter = "";
+
+function loadUsers() {
+  const raw = localStorage.getItem(LS_USERS);
+  if (raw) {
+    try { users = JSON.parse(raw) || []; } catch { users = []; }
+  } else {
+    users = [];
+  }
+  // if no admin, create default
+  if (!users.some(u => u.role === "admin")) {
+    users.push({
+      id: genId("U"),
+      role: "admin",
+      username: "admin",
+      password: "1234",
+      name: "Admin",
+      mobile: ""
+    });
+    saveUsers();
+  }
+}
+function saveUsers() {
+  localStorage.setItem(LS_USERS, JSON.stringify(users));
+}
+function loadComplaints() {
+  const raw = localStorage.getItem(LS_COMPLAINTS);
+  if (raw) {
+    try { complaints = JSON.parse(raw) || []; } catch { complaints = []; }
+  } else {
+    complaints = [];
+  }
+}
+function saveComplaints() {
+  localStorage.setItem(LS_COMPLAINTS, JSON.stringify(complaints));
+}
+function genId(prefix) {
+  return prefix + "-" + Date.now().toString(36).slice(-5) + "-" + Math.floor(Math.random()*999).toString(36);
+}
+
+/* ========= HELPERS ========= */
+
+function serviceLabel(c) {
+  if (Array.isArray(c.serviceTypes) && c.serviceTypes.length) {
+    return c.serviceTypes.join(", ");
+  }
+  return c.serviceType || "";
+}
+
+/* ========= LOGIN, ROLE SELECT & SIGNUP ========= */
+
+function selectRole(role) {
+  currentRole = role;
+  document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  document.querySelector(`.pill[data-role="${role}"]`)?.classList.add("active");
+
+  const title = document.getElementById("loginTitle");
+  const sub = document.getElementById("loginSubtitle");
+  const userLabel = document.getElementById("userLabel");
+  const signupBtn = document.getElementById("signupBtn");
+
+  if (role === "admin") {
+    title.textContent = "Admin Login";
+    sub.innerHTML = 'Use admin credentials. Default: <b>admin / 1234</b>';
+    userLabel.textContent = "Username";
+    signupBtn.classList.add("hidden");
+  } else if (role === "technician") {
+    title.textContent = "Technician Login";
+    sub.textContent = "Use your technician username & password created by admin.";
+    userLabel.textContent = "Technician username";
+    signupBtn.classList.add("hidden");
+  } else {
+    title.textContent = "Customer Login";
+    sub.textContent = "Use your mobile & password or create a new account.";
+    userLabel.textContent = "Customer username (mobile)";
+    signupBtn.classList.remove("hidden");
+  }
+  document.getElementById("loginError").textContent = "";
+  document.getElementById("loginUser").value = "";
+  document.getElementById("loginPass").value = "";
+  document.getElementById("signupCard").classList.add("hidden");
+}
+
+function attemptLogin() {
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPass").value.trim();
+  const err = document.getElementById("loginError");
+  err.textContent = "";
+  if (!u || !p) {
+    err.textContent = "Enter username and password.";
+    return;
+  }
+  const found = users.find(x => x.username === u && x.password === p && x.role === currentRole);
+  if (!found) {
+    err.textContent = "Invalid credentials or role.";
+    return;
+  }
+  currentUser = found;
+  // show user info
+  document.getElementById("userInfo").classList.remove("hidden");
+  document.getElementById("userNameLabel").textContent = found.name || found.username;
+  document.getElementById("userRoleLabel").textContent = found.role.toUpperCase();
+
+  // hide auth, show proper section + nav
+  document.getElementById("authSection").classList.add("hidden");
+  document.getElementById("signupCard").classList.add("hidden");
+
+  if (currentRole === "admin") {
+    document.getElementById("adminSection").classList.remove("hidden");
+    document.getElementById("adminNav").classList.remove("hidden");
+    renderAdminComplaints();
+    renderUserLists();
+  } else if (currentRole === "technician") {
+    document.getElementById("techSection").classList.remove("hidden");
+    document.getElementById("techNav").classList.remove("hidden");
+    renderTechJobs();
+  } else {
+    document.getElementById("customerSection").classList.remove("hidden");
+    document.getElementById("custNav").classList.remove("hidden");
+    renderCustomerComplaints();
+  }
+}
+
+function handleLogout() {
+  currentUser = null;
+  currentRole = "admin";
+  document.getElementById("userInfo").classList.add("hidden");
+  document.getElementById("adminSection").classList.add("hidden");
+  document.getElementById("techSection").classList.add("hidden");
+  document.getElementById("customerSection").classList.add("hidden");
+  document.getElementById("adminNav").classList.add("hidden");
+  document.getElementById("techNav").classList.add("hidden");
+  document.getElementById("custNav").classList.add("hidden");
+  document.getElementById("authSection").classList.remove("hidden");
+  selectRole("admin");
+}
+
+/* SIGN-UP */
+
+function openSignup() {
+  document.getElementById("signupCard").classList.remove("hidden");
+}
+
+function signupCustomer() {
+  const n = document.getElementById("sName").value.trim();
+  const m = document.getElementById("sMobile").value.trim();
+  const p = document.getElementById("sPass").value.trim();
+  const msg = document.getElementById("signupMsg");
+  msg.textContent = "";
+
+  if (!n || !m || !p) {
+    msg.textContent = "All fields required.";
+    msg.style.color = "var(--danger)";
+    return;
+  }
+  if (users.some(u => u.username === m)) {
+    msg.textContent = "This mobile is already registered.";
+    msg.style.color = "var(--danger)";
+    return;
+  }
+
+  users.push({
+    id: genId("U"),
+    role: "customer",
+    username: m,
+    password: p,
+    name: n,
+    mobile: m
+  });
+  saveUsers();
+
+  msg.textContent = "Account created! Please login.";
+  msg.style.color = "var(--success)";
+
+  setTimeout(() => {
+    document.getElementById("signupCard").classList.add("hidden");
+  }, 1500);
+}
+
+/* ========= ADMIN: COMPLAINTS VIEW & ASSIGN ========= */
+
+function statusBadgeClass(st) {
+  st = (st || "").toLowerCase();
+  if (st === "new") return "status-new";
+  if (st === "assigned") return "status-assigned";
+  if (st === "accepted") return "status-accepted";
+  if (st === "in progress") return "status-progress";
+  if (st === "completed") return "status-completed";
+  if (st === "rejected") return "status-rejected";
+  return "status-new";
+}
+
+function setAdminFilter() {
+  adminStatusFilter = document.getElementById("filterStatus").value;
+  adminPriorityFilter = document.getElementById("filterPriority").value;
+  renderAdminComplaints();
+}
+
+function renderAdminComplaints() {
+  const cont = document.getElementById("adminComplaints");
+  cont.innerHTML = "";
+  if (!complaints.length) {
+    cont.innerHTML = '<div class="subtitle" style="margin:8px;">No complaints yet.</div>';
+    return;
+  }
+  const technicians = users.filter(u => u.role === "technician");
+  complaints
+    .slice()
+    .sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt))
+    .filter(c => {
+      if (adminStatusFilter && c.status !== adminStatusFilter) return false;
+      if (adminPriorityFilter && c.priority !== adminPriorityFilter) return false;
+      return true;
+    })
+    .forEach(c => {
+      const div = document.createElement("div");
+      div.className = "item-card";
+
+      const techName = c.technicianUser ? (users.find(u=>u.username===c.technicianUser)?.name || c.technicianUser) : "Not assigned";
+      const serviceText = serviceLabel(c);
+
+      div.innerHTML = `
+        <div class="item-header">
+          <div class="item-title">${c.customerName || "Customer"} • <span style="font-weight:500;">${serviceText}</span></div>
+          <span class="badge ${statusBadgeClass(c.status)}">${c.status}</span>
+        </div>
+        <div class="item-sub">
+          ${c.details || ""}<br>
+          <span style="color:var(--muted);font-size:11px;">${c.address || ""}</span>
+          ${c.photo ? `<img src="${c.photo}" class="complaint-img" alt="Complaint photo">` : ""}
+          ${c.beforeImg ? `<img src="${c.beforeImg}" class="complaint-img" alt="Before image">` : ""}
+          ${c.afterImg ? `<img src="${c.afterImg}" class="complaint-img" alt="After image">` : ""}
+          ${c.feedback ? `<div style="margin-top:4px;font-size:11px;color:var(--muted);">Rating: ${c.feedback.rating}/5${c.feedback.review ? " • " + c.feedback.review : ""}</div>` : ""}
+        </div>
+        <div class="chips-row">
+          <span class="chip">ID: ${c.id}</span>
+          <span class="chip">Priority: ${c.priority}</span>
+          <span class="chip">Mobile: ${c.mobile || "-"}</span>
+        </div>
+        <div class="item-meta" style="margin-top:6px;">
+          <span>Technician: <b>${techName}</b></span>
+          <span>${new Date(c.createdAt).toLocaleString()}</span>
+        </div>
+      `;
+
+      // Technician assign dropdown + save + delete button for completed
+      const techRow = document.createElement("div");
+      techRow.className = "btn-row";
+
+      const sel = document.createElement("select");
+      sel.style.flex = "1";
+      sel.style.borderRadius = "999px";
+      sel.style.border = "1px solid #e5e7eb";
+      sel.style.padding = "6px 8px";
+      sel.style.fontSize = "11px";
+
+      const optNone = document.createElement("option");
+      optNone.value = "";
+      optNone.textContent = "No technician";
+      sel.appendChild(optNone);
+
+      technicians.forEach(t => {
+        const o = document.createElement("option");
+        o.value = t.username;
+        o.textContent = t.name || t.username;
+        if (t.username === c.technicianUser) o.selected = true;
+        sel.appendChild(o);
+      });
+
+      const saveBtn = document.createElement("button");
+      saveBtn.className = "btn-sm btn-outline success";
+      saveBtn.textContent = "Assign / Update";
+      saveBtn.onclick = () => {
+        c.technicianUser = sel.value || "";
+        if (!c.status || c.status === "New" || c.status === "Rejected") {
+          c.status = c.technicianUser ? "Assigned" : "New";
+        }
+        saveComplaints();
+        renderAdminComplaints();
+        if (currentUser && currentUser.role === "technician") renderTechJobs();
+      };
+
+      techRow.appendChild(sel);
+      techRow.appendChild(saveBtn);
+
+      if (c.status === "Completed") {
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-sm btn-outline danger";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = () => {
+          if (!confirm("Delete completed complaint " + c.id + "?")) return;
+          complaints = complaints.filter(x => x.id !== c.id);
+          saveComplaints();
+          renderAdminComplaints();
+        };
+        techRow.appendChild(delBtn);
+      }
+
+      div.appendChild(techRow);
+
+      cont.appendChild(div);
+    });
+}
+
+/* ========= ADMIN: USER MANAGEMENT ========= */
+
+function createUser() {
+  const role = document.getElementById("newUserRole").value;
+  const username = document.getElementById("newUserUsername").value.trim();
+  const password = document.getElementById("newUserPassword").value.trim();
+  const name = document.getElementById("newUserName").value.trim();
+  const mobile = document.getElementById("newUserMobile").value.trim();
+  const msg = document.getElementById("userCreateMsg");
+  msg.textContent = "";
+
+  if (!username || !password || !name) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Username, password & name are required.";
+    return;
+  }
+  if (users.some(u => u.username === username)) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Username already exists.";
+    return;
+  }
+  users.push({
+    id: genId("U"),
+    role,
+    username,
+    password,
+    name,
+    mobile
+  });
+  saveUsers();
+  msg.style.color = "var(--success)";
+  msg.textContent = "User created.";
+  document.getElementById("newUserUsername").value = "";
+  document.getElementById("newUserPassword").value = "";
+  document.getElementById("newUserName").value = "";
+  document.getElementById("newUserMobile").value = "";
+  renderUserLists();
+}
+
+function renderUserLists() {
+  const techList = document.getElementById("techUserList");
+  const custList = document.getElementById("custUserList");
+  techList.innerHTML = "";
+  custList.innerHTML = "";
+
+  const technicians = users.filter(u=>u.role==="technician");
+  const customers = users.filter(u=>u.role==="customer");
+
+  if (!technicians.length) {
+    techList.innerHTML = '<div class="subtitle" style="margin:8px;">No technicians yet.</div>';
+  } else {
+    technicians.forEach(u => {
+      techList.appendChild(userCard(u));
+    });
+  }
+
+  if (!customers.length) {
+    custList.innerHTML = '<div class="subtitle" style="margin:8px;">No customers yet.</div>';
+  } else {
+    customers.forEach(u => {
+      custList.appendChild(userCard(u));
+    });
+  }
+}
+
+function userCard(u) {
+  const div = document.createElement("div");
+  div.className = "item-card";
+  div.innerHTML = `
+    <div class="item-header">
+      <div class="item-title">${u.name || u.username}</div>
+      <span class="badge">${u.role}</span>
+    </div>
+    <div class="item-sub">
+      Username: <b>${u.username}</b><br>
+      Mobile: ${u.mobile || "-"}
+    </div>
+  `;
+  const row = document.createElement("div");
+  row.className = "btn-row";
+  const resetBtn = document.createElement("button");
+  resetBtn.className = "btn-sm btn-outline";
+  resetBtn.textContent = "Reset password to 1234";
+  resetBtn.onclick = () => {
+    u.password = "1234";
+    saveUsers();
+    alert("Password reset to 1234 for " + (u.name || u.username));
+  };
+  const deleteBtn = document.createElement("button");
+  deleteBtn.className = "btn-sm btn-outline danger";
+  deleteBtn.textContent = "Delete user";
+  deleteBtn.onclick = () => {
+    if (!confirm("Delete user " + (u.name || u.username) + "?")) return;
+    users = users.filter(x => x.id !== u.id);
+    saveUsers();
+    renderUserLists();
+  };
+  row.appendChild(resetBtn);
+  row.appendChild(deleteBtn);
+  div.appendChild(row);
+  return div;
+}
+
+/* ========= TECHNICIAN: JOB LIST & ACTIONS ========= */
+
+function renderTechJobs() {
+  const cont = document.getElementById("techJobsList");
+  cont.innerHTML = "";
+  if (!currentUser) return;
+  const myJobs = complaints.filter(c => c.technicianUser === currentUser.username);
+  if (!myJobs.length) {
+    cont.innerHTML = '<div class="subtitle" style="margin:8px;">No jobs assigned yet.</div>';
+    return;
+  }
+  myJobs
+    .slice()
+    .sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt))
+    .forEach(c => {
+      const div = document.createElement("div");
+      div.className = "item-card";
+      const serviceText = serviceLabel(c);
+      div.innerHTML = `
+        <div class="item-header">
+          <div class="item-title">${c.customerName || "Customer"} • ${serviceText}</div>
+          <span class="badge ${statusBadgeClass(c.status)}">${c.status}</span>
+        </div>
+        <div class="item-sub">
+          ${c.details || ""}<br>
+          <span style="color:var(--muted);font-size:11px;">${c.address || ""}</span>
+          ${c.photo ? `<img src="${c.photo}" class="complaint-img" alt="Complaint photo">` : ""}
+          ${c.beforeImg ? `<img src="${c.beforeImg}" class="complaint-img" alt="Before image">` : ""}
+          ${c.afterImg ? `<img src="${c.afterImg}" class="complaint-img" alt="After image">` : ""}
+        </div>
+        <div class="chips-row">
+          <span class="chip">ID: ${c.id}</span>
+          <span class="chip">Priority: ${c.priority}</span>
+          <span class="chip">Mobile: ${c.mobile || "-"}</span>
+        </div>
+      `;
+      const btnRow = document.createElement("div");
+      btnRow.className = "btn-row";
+
+      if (c.status === "Assigned" || c.status === "New") {
+        const acceptBtn = document.createElement("button");
+        acceptBtn.className = "btn-sm btn-outline success";
+        acceptBtn.textContent = "Accept";
+        acceptBtn.onclick = () => {
+          c.status = "Accepted";
+          saveComplaints();
+          renderTechJobs();
+          renderAdminComplaints();
+        };
+        const rejectBtn = document.createElement("button");
+        rejectBtn.className = "btn-sm btn-outline danger";
+        rejectBtn.textContent = "Reject";
+        rejectBtn.onclick = () => {
+          c.status = "Rejected";
+          saveComplaints();
+          renderTechJobs();
+          renderAdminComplaints();
+        };
+        btnRow.appendChild(acceptBtn);
+        btnRow.appendChild(rejectBtn);
+      } else if (c.status === "Accepted" || c.status === "In Progress") {
+        const progBtn = document.createElement("button");
+        progBtn.className = "btn-sm btn-outline";
+        progBtn.textContent = "Mark in progress";
+        progBtn.onclick = () => {
+          c.status = "In Progress";
+          saveComplaints();
+          renderTechJobs();
+          renderAdminComplaints();
+        };
+        const compBtn = document.createElement("button");
+        compBtn.className = "btn-sm btn-outline success";
+        compBtn.textContent = "Mark completed";
+        compBtn.onclick = () => {
+          c.status = "Completed";
+          saveComplaints();
+          renderTechJobs();
+          renderAdminComplaints();
+        };
+
+        const beforeBtn = document.createElement("button");
+        beforeBtn.className = "btn-sm btn-outline";
+        beforeBtn.textContent = "Upload Before";
+        beforeBtn.onclick = () => uploadTechImage(c, "beforeImg");
+
+        const afterBtn = document.createElement("button");
+        afterBtn.className = "btn-sm btn-outline";
+        afterBtn.textContent = "Upload After";
+        afterBtn.onclick = () => uploadTechImage(c, "afterImg");
+
+        btnRow.appendChild(progBtn);
+        btnRow.appendChild(compBtn);
+        btnRow.appendChild(beforeBtn);
+        btnRow.appendChild(afterBtn);
+      } else {
+        const doneBtn = document.createElement("button");
+        doneBtn.className = "btn-sm btn-outline";
+        doneBtn.textContent = "No actions";
+        doneBtn.disabled = true;
+        btnRow.appendChild(doneBtn);
+      }
+
+      div.appendChild(btnRow);
+      cont.appendChild(div);
+    });
+}
+
+function uploadTechImage(complaint, type) {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.onchange = () => {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      complaint[type] = reader.result;
+      saveComplaints();
+      renderTechJobs();
+      renderAdminComplaints();
+      alert(type === "beforeImg" ? "Before image uploaded" : "After image uploaded");
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
+}
+
+/* ========= CUSTOMER: NEW COMPLAINT + LIST + RATING ========= */
+
+function customerSubmitComplaint() {
+  if (!currentUser) return;
+
+  const serviceChecks = document.querySelectorAll(".cServiceChk:checked");
+  const services = Array.from(serviceChecks).map(c => c.value);
+  const priority = document.getElementById("cPriority").value;
+  const addr = document.getElementById("cAddress").value.trim();
+  const details = document.getElementById("cDetails").value.trim();
+  const photoFile = document.getElementById("cPhoto").files[0];
+
+  const msg = document.getElementById("custNewMsg");
+  msg.textContent = "";
+
+  if (!services.length || !addr || !details) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "Select service(s), and fill address & details.";
+    return;
+  }
+
+  if (photoFile) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const photoBase64 = reader.result;
+      saveComplaint(services, priority, addr, details, photoBase64);
+    };
+    reader.readAsDataURL(photoFile);
+  } else {
+    saveComplaint(services, priority, addr, details, "");
+  }
+}
+
+function saveComplaint(services, priority, addr, details, photo) {
+  const comp = {
+    id: genId("C"),
+    customerUser: currentUser.username,
+    customerName: currentUser.name || currentUser.username,
+    mobile: currentUser.mobile || "",
+    serviceTypes: services,
+    priority,
+    address: addr,
+    details,
+    photo,            // customer image
+    technicianUser: "",
+    beforeImg: "",
+    afterImg: "",
+    status: "New",
+    createdAt: new Date().toISOString(),
+    feedback: null
+  };
+  complaints.push(comp);
+  saveComplaints();
+
+  document.getElementById("cAddress").value = "";
+  document.getElementById("cDetails").value = "";
+  document.getElementById("cPriority").value = "Normal";
+  document.getElementById("cPhoto").value = "";
+  document.querySelectorAll(".cServiceChk").forEach(c => (c.checked = false));
+
+  const msg = document.getElementById("custNewMsg");
+  msg.style.color = "var(--success)";
+  msg.textContent = "Complaint submitted. ID: " + comp.id;
+
+  renderCustomerComplaints();
+  renderAdminComplaints();
+}
+
+function rateComplaint(complaintId) {
+  if (!currentUser) return;
+  const c = complaints.find(x => x.id === complaintId && x.customerUser === currentUser.username);
+  if (!c) return;
+
+  const ratingStr = prompt("Give rating (1 to 5):");
+  if (!ratingStr) return;
+  const rating = parseInt(ratingStr, 10);
+  if (isNaN(rating) || rating < 1 || rating > 5) {
+    alert("Please enter a number between 1 and 5.");
+    return;
+  }
+  const review = prompt("Write short review (optional):") || "";
+
+  c.feedback = {
+    rating,
+    review,
+    at: new Date().toISOString()
+  };
+  saveComplaints();
+  renderCustomerComplaints();
+  renderAdminComplaints();
+}
+
+function renderCustomerComplaints() {
+  const cont = document.getElementById("custComplaintsList");
+  cont.innerHTML = "";
+  if (!currentUser) return;
+  const mine = complaints.filter(c => c.customerUser === currentUser.username);
+  if (!mine.length) {
+    cont.innerHTML = '<div class="subtitle" style="margin:8px;">No complaints yet.</div>';
+    return;
+  }
+  mine
+    .slice()
+    .sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt))
+    .forEach(c => {
+      const techName = c.technicianUser ? (users.find(u=>u.username===c.technicianUser)?.name || c.technicianUser) : "Not assigned";
+      const serviceText = serviceLabel(c);
+
+      const div = document.createElement("div");
+      div.className = "item-card";
+      div.innerHTML = `
+        <div class="item-header">
+          <div class="item-title">${serviceText}</div>
+          <span class="badge ${statusBadgeClass(c.status)}">${c.status}</span>
+        </div>
+        <div class="item-sub">
+          ${c.details || ""}<br>
+          <span style="color:var(--muted);font-size:11px;">${c.address || ""}</span>
+          ${c.photo ? `<img src="${c.photo}" class="complaint-img" alt="Complaint photo">` : ""}
+          ${c.beforeImg ? `<img src="${c.beforeImg}" class="complaint-img" alt="Before image">` : ""}
+          ${c.afterImg ? `<img src="${c.afterImg}" class="complaint-img" alt="After image">` : ""}
+          ${c.feedback ? `<div style="margin-top:4px;font-size:11px;color:var(--muted);">Your rating: ${c.feedback.rating}/5${c.feedback.review ? " • " + c.feedback.review : ""}</div>` : ""}
+        </div>
+        <div class="chips-row">
+          <span class="chip">ID: ${c.id}</span>
+          <span class="chip">Priority: ${c.priority}</span>
+          <span class="chip">Technician: ${techName}</span>
+        </div>
+        <div class="item-meta" style="margin-top:6px;">
+          <span>${new Date(c.createdAt).toLocaleString()}</span>
+          <span>${c.feedback ? ("Rating: " + c.feedback.rating + "/5") : ""}</span>
+        </div>
+      `;
+
+      if (c.status === "Completed" && !c.feedback) {
+        const row = document.createElement("div");
+        row.className = "btn-row";
+        const rateBtn = document.createElement("button");
+        rateBtn.className = "btn-sm btn-outline success";
+        rateBtn.textContent = "Give rating & review";
+        rateBtn.onclick = () => rateComplaint(c.id);
+        row.appendChild(rateBtn);
+        div.appendChild(row);
+      }
+
+      cont.appendChild(div);
+    });
+}
+
+/* ========= NAV TAB SWITCHING ========= */
+
+function switchAdminTab(tabId, btn) {
+  document.querySelectorAll(".admin-screen").forEach(s => s.classList.add("hidden"));
+  document.getElementById(tabId).classList.remove("hidden");
+  document.querySelectorAll("#adminNav .nav-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if (tabId === "adminHome") {
+    renderAdminComplaints();
+  } else {
+    renderUserLists();
+  }
+}
+
+function switchCustTab(tabId, btn) {
+  document.querySelectorAll("#customerSection > div").forEach(s => s.classList.add("hidden"));
+  document.getElementById(tabId).classList.remove("hidden");
+  document.querySelectorAll("#custNav .nav-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if (tabId === "custMyComplaints") {
+    renderCustomerComplaints();
+  }
+}
+
+/* ========= INIT ========= */
+
+loadUsers();
+loadComplaints();
+selectRole("admin");
+
+</script>
+</body>
+</html>
